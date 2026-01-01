@@ -1,0 +1,21 @@
+services:
+  web:
+    # Use the Dockerfile in the current directory to build the image
+    build: .
+    
+    # Map the application port (5000) and the debugger port (5678)
+    # Host_Port:Container_Port
+    ports:
+      - '5000:5000'
+      - '5678:5678'
+      
+    # Mount the local project directory into the container for live code changes
+    volumes:
+      - .:/app
+      
+    # Override the default CMD in the Dockerfile to run the application 
+    # with the debugpy listener.
+    command: sh -c "pip install debugpy && python -m debugpy --wait-for-client --listen 0.0.0.0:5678 -m flask run --host=0.0.0.0 --no-debugger"
+
+    # NOTE: The '--no-debugger' flag is crucial here, as debugpy handles the 
+    # debugging, and Flask's built-in debugger is disabled to avoid conflicts.
